@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0b0b0c">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>buddX Geliyorum – bildirimlerden</title>
+<meta name="claude:search" content="Telefonda denenebilen Bildirimler ekranı prototipi. Kabul bildirimindeki gradient Geliyorum butonuna dokununca Geliyorum çarkı bildirimlerin üzerinde açılır; jel butondan çıkıp ortaya akar, merkez bir süreye sürüklenip bırakıldığı an gönderilir ve buton kaybolur.">
+<style>
+/* VOICE: shipped mobile app, 1:1 with the Figma screens
+   IDEA: the Figma frame with one live, liquid gesture on top
+   PICTURE: exported 3x screen at 393 wide + SVG goo layer
+   COLOUR and TYPE: buddX gradient #ED89EF→#7C5FE2→#55DEDC; SF Pro
+   LAYOUT: stage scaled to fit; full-bleed on phones */
+:root{color-scheme:dark}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0b0b0c;overflow:hidden;overscroll-behavior:none}
+body{font-family:"SF Pro",-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-font-smoothing:antialiased}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#st{position:fixed;left:50%;top:50%;width:393px;height:852px;overflow:hidden;border-radius:44px;background:#17171a;box-shadow:0 30px 80px rgba(0,0,0,.6);touch-action:none}
+#st.notif{background:#17171a;touch-action:auto}
+/* bildirimler: kaydırılabilir liste */
+#sc{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}
+#sc::-webkit-scrollbar{display:none}
+#scIn{position:relative;width:393px;height:1019px}
+.bgp{position:absolute;left:0;width:393px;background:url(notif.jpg) 0 0/393px 975px no-repeat}
+#scTop{top:0;height:226px}
+#scBot{top:226px;height:749px;background-position:0 -226px;transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+#scBot.open{transform:translateY(44px)}
+#chip.nchip{left:auto;right:16px;top:232px}
+#chip.nchip.on.out{transform:translateX(-420px)}
+.nbtn{position:absolute;left:259px;width:118px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600;line-height:17px;white-space:nowrap}
+#mbtn{top:156px;background:rgba(255,255,255,.1);transition:top .35s cubic-bezier(.3,1.3,.5,1)}
+#mbtn.solo{top:170px}
+#gbtn{top:192px;background:linear-gradient(135deg,#ED89EF,#7C5FE2 50%,#55DEDC);border:1px solid rgba(255,255,255,.45);box-shadow:0 0 12px rgba(124,95,226,.55);touch-action:none;cursor:pointer;transition:opacity .15s,transform .3s cubic-bezier(.3,1.6,.5,1)}
+#gbtn.hide{opacity:0;transform:scale(.85);pointer-events:none}
+#gbtn.gone{opacity:0;transform:scale(.6);pointer-events:none;transition:opacity .25s,transform .3s}
+#gbtn:active{transform:scale(.96)}
+#ov{position:absolute;inset:0;background:rgba(0,0,0,0);transition:background .25s,backdrop-filter .25s,-webkit-backdrop-filter .25s;pointer-events:none}
+#ov.pull{background:rgba(0,0,0,.2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+#ov.pick{background:rgba(0,0,0,.45);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+#cap{position:absolute;inset:0;pointer-events:none;touch-action:none}
+#cap.on{pointer-events:auto}
+#fx{position:absolute;left:0;top:0;width:393px;height:852px;pointer-events:none;overflow:visible;transform:translateZ(0);will-change:transform}
+/* dil: 62x76, 20px kenarın dışında */
+#tab{position:absolute;left:-20px;top:362px;width:62px;height:76px;border-radius:17px;overflow:hidden;transition:none!important;background:linear-gradient(180deg,#ED89EF,#7C5FE2 50%,#55DEDC);border:1px solid rgba(255,255,255,.45);box-shadow:0 0 18px rgba(124,95,226,.6);touch-action:none;cursor:grab}
+#tab.wig{animation:wig .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes wig{40%{transform:translateX(6px)}70%{transform:translateX(-1px)}}
+#tab svg{position:absolute}
+.bb{position:absolute;border-radius:50%;background:rgba(255,255,255,.3);border:.8px solid rgba(255,255,255,.65);pointer-events:none;animation:bub var(--d) ease-in-out forwards}
+@keyframes bub{0%{opacity:0;transform:translate(0,0) scale(.5)}25%{opacity:1}100%{opacity:0;transform:translate(var(--x),-30px) scale(1)}}
+#hint{position:absolute;left:52px;top:372px;display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:16px;background:rgba(0,0,0,.5);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);white-space:nowrap;transition:opacity .3s,transform .3s;pointer-events:none}
+#hint b{font-size:15px;font-weight:700;line-height:18px}
+#hint span{font-size:13px;font-weight:400;line-height:16px;color:rgba(255,255,255,.8)}
+#hint.off{opacity:0;transform:translateX(-6px)}
+.lbl{position:absolute;left:0;right:0;text-align:center;font-size:13px;font-weight:500;color:rgba(255,255,255,.75);opacity:0;transition:opacity .2s;pointer-events:none}
+.lbl.on{opacity:1}
+.opt{position:absolute;width:var(--d);height:var(--d);margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2);border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;font-size:var(--fs);font-weight:600;opacity:0;transform:scale(.6);transition:opacity .22s,transform .3s cubic-bezier(.3,1.5,.5,1),background .15s,border-color .15s,width .2s,height .2s,margin .2s,font-size .2s;pointer-events:none}
+#ring.on .opt{opacity:1;transform:none}
+#ring.on .opt.tick{transform:scale(1.2);background:rgba(255,255,255,.24);border-color:rgba(255,255,255,.6)}
+#ring.on .opt.sel{opacity:1;width:84px;height:84px;margin:-42px 0 0 -42px;animation:selpop .38s cubic-bezier(.3,1.9,.5,1);background:transparent;border-color:rgba(255,255,255,.45);font-size:17px;font-weight:700;backdrop-filter:none;-webkit-backdrop-filter:none}
+@keyframes selpop{0%{transform:scale(.8)}100%{transform:scale(1)}}
+#ctr{position:absolute;left:146.5px;top:350px;width:100px;height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;opacity:0;transition:opacity .2s;pointer-events:none}
+#ctr.on{opacity:1}
+#ctr svg,#ctr b,#ctr i{position:relative}
+#ctr b{font-size:13px;font-weight:700;line-height:15px}
+#ctr i{font-style:normal;font-size:10px;font-weight:500;line-height:12px;color:rgba(255,255,255,.85)}
+#chip{position:absolute;left:16px;top:384px;display:flex;align-items:center;gap:6px;padding:7px 12px 7px 11px;border-radius:16px;background:linear-gradient(90deg,#ED89EF,#7C5FE2 50%,#55DEDC);border:1px solid rgba(255,255,255,.6);box-shadow:0 2px 12px rgba(124,95,226,.45);font-size:13px;font-weight:600;white-space:nowrap;opacity:0;transform:scale(.8);transition:opacity .25s,transform .35s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+#chip.on{opacity:1;transform:none}
+#chip.on.out{opacity:0;transform:translateX(calc(-100% - 24px));transition:opacity .35s ease-in .1s,transform .45s cubic-bezier(.5,0,.8,.3)}
+#hx{position:absolute;left:-999px;opacity:0}
+</style>
+<div id="st">
+  <div id="sc"><div id="scIn"><div class="bgp" id="scTop"></div><div class="bgp" id="scBot"></div>
+    <div class="nbtn" id="mbtn">Mesaj gönder</div>
+    <div class="nbtn" id="gbtn" role="button" aria-label="Geliyorum"><svg width="9" height="14" viewBox="0 0 13 20"><path d="M8.5 0L0 11h6l-1.5 9L13 8.5H7z" fill="#fff"/></svg>Geliyorum</div>
+  </div></div>
+  <div id="ov"></div>
+  <svg id="fx" viewBox="0 0 393 852">
+    <defs>
+      <linearGradient id="gd" gradientUnits="userSpaceOnUse" x1="0" y1="300" x2="393" y2="520"><stop offset="0" stop-color="#ED89EF"/><stop offset=".5" stop-color="#7C5FE2"/><stop offset="1" stop-color="#55DEDC"/></linearGradient>
+      <linearGradient id="gr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ED89EF" stop-opacity=".55"/><stop offset=".5" stop-color="#7C5FE2" stop-opacity=".55"/><stop offset="1" stop-color="#55DEDC" stop-opacity=".55"/></linearGradient>
+      <filter id="goo" filterUnits="userSpaceOnUse" x="-60" y="0" width="520" height="852" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="8" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11" result="g"/><feGaussianBlur in="g" stdDeviation="11" result="gb"/><feColorMatrix in="gb" mode="matrix" values="0 0 0 0 .486  0 0 0 0 .373  0 0 0 0 .886  0 0 0 .75 0" result="glow"/><feMerge><feMergeNode in="glow"/><feMergeNode in="g"/></feMerge></filter>
+    </defs>
+    <circle id="ringC" cx="196.5" cy="400" r="118" fill="none" stroke="url(#gr)" stroke-width="1.5" opacity="0"/>
+    <g id="blob2" filter="url(#goo)" fill="url(#gd)" opacity=".5"></g>
+    <g id="blob" filter="url(#goo)" fill="url(#gd)"></g>
+    <circle id="rip" cx="196.5" cy="400" r="52" fill="none" stroke="url(#gr)" stroke-width="2" opacity="0"/>
+    <g id="bolt" opacity="0"><path d="M8.5 0L0 11h6l-1.5 9L13 8.5H7z" fill="#fff"/></g>
+  </svg>
+  <div id="ring"></div>
+  <div id="ctr"><div id="cb" style="position:absolute;inset:0;border-radius:50%;overflow:hidden"></div><svg width="14" height="21" viewBox="0 0 13 20"><path d="M8.5 0L0 11h6l-1.5 9L13 8.5H7z" fill="#fff"/></svg><b id="c1">Geliyorum</b><i id="c2"></i></div>
+  <div class="lbl" id="lPick">Bir süreye sürükle</div>
+  <div class="lbl" id="lDrag">Bıraktığın an gönderilir</div>
+  <div id="cap"></div>
+  
+  <div id="chip"><svg width="9" height="14" viewBox="0 0 13 20"><path d="M8.5 0L0 11h6l-1.5 9L13 8.5H7z" fill="#fff"/></svg><span id="chipT"></span></div>
+  <label id="hx"><input type="checkbox" switch></label>
+</div>
+<script>
+{
+const MODE='notif';
+const $=id=>document.getElementById(id);
+const LSget=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSset=k=>{try{localStorage.setItem(k,'1')}catch(e){}};
+
+const st=$('st'),ov=$('ov'),cap=$('cap'),goo=$('blob'),ringC=$('ringC'),ring=$('ring'),ctr=$('ctr'),c1=$('c1'),c2=$('c2'),lPick=$('lPick'),lDrag=$('lDrag'),chip=$('chip'),chipT=$('chipT'),hx=$('hx');
+const tab=$('tab'),hint=$('hint'),gbtn=$('gbtn'),mbtn=$('mbtn'),sc=$('sc');
+if(MODE==='notif'){st.classList.add('notif');document.getElementById('scIn').appendChild(document.getElementById('chip'));document.getElementById('chip').classList.add('nchip')}
+const CX=196.5,CY=400,CR=50,OR=42;
+/* kaynak: akışta sol kenardaki dil, bildirimde Geliyorum butonu */
+let AX=-4,AY=400,AR=34;
+const trigger=MODE==='notif'?gbtn:tab;
+function anchorFromButton(){const y=192+14-(sc?sc.scrollTop:0);AX=259+59;AY=y;AR=14}
+/* ---- süre seçenekleri: bupp!'ın süresine göre ----
+   Kalan süreden uzun seçenek gösterilmez; Şimdi hep vardır;
+   bupp!'ın kendi süresine eşit seçenek, kalan süre onun %90'ının altına inene kadar kalır.
+   Prototipte: adres sonuna ?sure=24&kalan=1430 (dk) eklenerek denenebilir. Varsayılan: 4 saatlik, 3 saat kalmış. */
+const Q=new URLSearchParams(location.search);
+const SHARE=Math.round((parseFloat(Q.get('sure'))||4)*60),LEFT=Math.max(1,parseFloat(Q.get('kalan'))||(Q.get('sure')?SHARE-10:180));
+const ALL=[[0,'Şimdi'],[5,'5 dk'],[15,'15 dk'],[30,'30 dk'],[60,'1 sa'],[120,'2 sa'],[240,'4 sa'],[480,'8 sa'],[720,'12 sa'],[1440,'24 sa']];
+const OPTS=ALL.filter(([m])=>m===0||m<=LEFT||(m===SHARE&&LEFT>=.9*SHARE)).map(o=>o[1]);
+const N=OPTS.length,R=N>=9?134:N>=7?126:118,D=N>=9?56:N>=7?58:62,FS=N>=9?14:15;
+ring.style.setProperty('--d',D+'px');ring.style.setProperty('--fs',FS+'px');ringC.setAttribute('r',R);
+lPick.style.top=lDrag.style.top=Math.max(566,Math.round(CY+R+D/2+18))+'px';
+const OP=OPTS.map((o,i)=>{const a=-Math.PI/2+i*2*Math.PI/N;return{x:CX+R*Math.cos(a),y:CY+R*Math.sin(a),a}});
+ring.innerHTML=OPTS.map((o,i)=>`<div class="opt" style="left:${OP[i].x}px;top:${OP[i].y}px">${o}</div>`).join('');
+const optEls=[...ring.children];
+let k=1,state='idle',fx=0,fy=0,bx=AX,by=AY,br=AR,vx=0,vy=0,rv=0,anchor=1,sel=-1,px=CX,py=CY,pr=0,raf=0,pid=null,lastTick=0,land=0,drop=null,ripple=0,pa=0,prad=0,dragging=false;
+const fit=()=>{const v=window.visualViewport,w=v?v.width:innerWidth,h=v?v.height:innerHeight;k=Math.min(w/393,h/852);st.style.transform=`translate(-50%,-50%) scale(${k})`;st.style.borderRadius=(w<500?0:44)+'px'};
+addEventListener('resize',fit);window.visualViewport&&visualViewport.addEventListener('resize',fit);fit();
+const haptic=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}try{hx.click()}catch(e){}};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const local=e=>{const r=st.getBoundingClientRect();return[(e.clientX-r.left)/k,(e.clientY-r.top)/k]};
+/* alttaki tek bilgi yazısı: halka açıkken "Bir süreye sürükle", sürüklerken "Bıraktığın an gönderilir" */
+function setLabel(){const on=state==='pick',d=on&&dragging;lPick.classList.toggle('on',on&&!d);lDrag.classList.toggle('on',d)}
+// ---- akış: dilde baloncuklar + esneme + titreşim
+if(MODE==='feed'){
+ setInterval(()=>{if(state!=='idle')return;const b=document.createElement('span'),r=1.5+Math.random()*2;b.className='bb';b.style.cssText=`width:${r*2}px;height:${r*2}px;left:${24+Math.random()*30}px;top:${46+Math.random()*22}px;--x:${(Math.random()*8-4).toFixed(1)}px;--d:${(1.4+Math.random()).toFixed(2)}s`;tab.appendChild(b);setTimeout(()=>b.remove(),2600)},260);
+ setInterval(()=>{if(state!=='idle'||tab.style.opacity==='0')return;tab.classList.remove('wig');void tab.offsetWidth;tab.classList.add('wig');haptic([25,40,25])},1200);
+ if(LSget('geliyorumHintShown')==='1')hint.classList.add('off');else{LSset('geliyorumHintShown');setTimeout(()=>hint.classList.add('off'),6500)}
+}
+let learned=LSget('geliyorumGuideShown')==='1',demoT0=0;const TT=[];
+const cb=$('cb');setInterval(()=>{if(state!=='pick')return;const b=document.createElement('span'),r=1.5+Math.random()*2.2;b.className='bb';b.style.cssText=`width:${r*2}px;height:${r*2}px;left:${20+Math.random()*60}px;top:${55+Math.random()*30}px;--x:${(Math.random()*10-5).toFixed(1)}px;--d:${(1.4+Math.random()).toFixed(2)}s`;cb.appendChild(b);setTimeout(()=>b.remove(),2600)},240);
+// ---- çizim: goo filtresiyle birleşen elipsler
+const gd=$('gd'),rip=$('rip'),goo2=$('blob2');
+function draw(){let h='',h2='',mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9;
+ const e=(x,y,rx,ry,ang)=>{if(rx<.5||ry<.5)return;const a=(ang||0)*Math.PI/180,dx=rx*Math.cos(a),dy=rx*Math.sin(a),f=v=>v.toFixed(1),r2=`${f(rx)} ${f(ry)} ${f(ang||0)}`;h+=`<path d="M${f(x+dx)} ${f(y+dy)}A${r2} 1 1 ${f(x-dx)} ${f(y-dy)}A${r2} 1 1 ${f(x+dx)} ${f(y+dy)}Z"/>`;const m=Math.max(rx,ry);mnx=Math.min(mnx,x-m);mny=Math.min(mny,y-m);mxx=Math.max(mxx,x+m);mxy=Math.max(mxy,y+m)};
+ const c=(x,y,r)=>e(x,y,r,r,0);
+ const b2=(x,y,r)=>{if(r>.5)h2+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/>`};
+ // kök + boyun (kaynağa bağlı)
+ if(anchor>0.01){const tx=drop?drop.x:bx,ty=drop?drop.y:by,tr=drop?drop.r:br;const L=Math.hypot(tx-AX,ty-AY),neck=Math.max(drop?2:5,Math.min(AR*.8,24-L*.08))*anchor,n=Math.max(4,Math.ceil(L/12));
+  c(AX,AY,AR*anchor);for(let i=1;i<n;i++){const t=i/n,base=lerp(AR*anchor,tr,t);c(lerp(AX,tx,t),lerp(AY,ty,t),base-(base-neck)*Math.sin(Math.PI*t))}}
+ if(drop)c(drop.x,drop.y,drop.r);
+ const sp=Math.hypot(vx,vy),str=Math.min(.5,sp*.04),ang=Math.atan2(vy,vx)*180/Math.PI;
+ let wob=0;if(land>0){const t=(performance.now()-land)/1000;wob=.13*Math.sin(t*26)*Math.exp(-t*5)}
+ e(bx,by,br*(1+str)*(1+wob),br/(1+str*.6)*(1-wob),ang);
+ if(pr>0.5){const L=Math.hypot(px-bx,py-by),n=Math.max(3,Math.ceil(L/12)),neck=Math.max(10,22-L*.03);
+  for(let i=1;i<n;i++){const t=i/n,base=lerp(br,pr,t);b2(lerp(bx,px,t),lerp(by,py,t),base-(base-neck)*Math.sin(Math.PI*t))}c(px,py,pr)}
+ /* yol gösteren dokunaçlar: ilk seçim yapılana kadar */
+ {const now=performance.now();
+  const act=state==='pick'&&!learned&&pid===null&&sel<0&&now>=demoT0;
+  if(act&&TT.length<5&&Math.random()<.1){const base=OP[Math.floor(Math.random()*N)].a;const Lmax=R-br*.6;TT.push({b:base,a:base+(Math.random()-.5)*.16,L:0,T:Math.random()<.6?Lmax:Lmax*(.45+Math.random()*.4),ph:Math.random()*6.28,f:9+Math.random()*10,amp:4+Math.random()*8,hold:0,w:10+Math.random()*7,st:0,sp:.22+Math.random()*.25});if(Math.random()<.35)ripple=now;if(Math.random()<.35)rv+=(Math.random()-.5)*3.5}
+  for(let j=TT.length-1;j>=0;j--){const q=TT[j];
+   if(!act)q.st=2;
+   if(q.st===0){q.L=lerp(q.L,q.T,q.sp);q.a=Math.max(q.b-.1,Math.min(q.b+.1,q.a+(Math.random()-.5)*.05));if(q.L>q.T-3){q.st=1;q.hold=now+60+Math.random()*280}}
+   else if(q.st===1){q.a=Math.max(q.b-.1,Math.min(q.b+.1,q.a+(Math.random()-.5)*.06));if(now>q.hold)q.st=2}
+   else{q.L=lerp(q.L,0,.28);if(q.L<2){TT.splice(j,1);continue}}
+   const n=Math.max(3,Math.ceil(q.L/6)),ca=Math.cos(q.a),sa=Math.sin(q.a),t0=now/1000;
+   for(let i=1;i<=n;i++){const s=i/n,d=br*.6+q.L*s,off=Math.sin(t0*q.f+q.ph+s*5)*q.amp*s*(1-s*.6);c(bx+ca*d-sa*off,by+sa*d+ca*off,Math.max(4.5,q.w*(1-s*.7)))}
+   const off1=Math.sin(t0*q.f+q.ph+5)*q.amp*.4,d1=br*.6+q.L;q.tx=bx+ca*d1-sa*off1;q.ty=by+sa*d1+ca*off1}
+  optEls.forEach((el,i)=>el.classList.toggle('tick',act&&TT.some(q=>q.tx!==undefined&&Math.hypot(q.tx-OP[i].x,q.ty-OP[i].y)<30)))}
+ goo.innerHTML=h;goo2.innerHTML=h2;
+ if(mxx>mnx){const diag=state!=='pull';gd.setAttribute('x1',mnx);gd.setAttribute('x2',mxx);gd.setAttribute('y1',diag?mny:(mny+mxy)/2);gd.setAttribute('y2',diag?mxy:(mny+mxy)/2)}
+ const bo=$('bolt');bo.setAttribute('transform',`translate(${(bx-6.5).toFixed(1)},${(by-10).toFixed(1)})`);bo.setAttribute('opacity',state==='pull'&&br>20?1:0);
+ if(ripple){const t=(performance.now()-ripple)/550;if(t>=1){ripple=0;rip.setAttribute('opacity',0)}else{rip.setAttribute('r',(52+80*t).toFixed(1));rip.setAttribute('opacity',(.7*(1-t)).toFixed(2))}}}
+function spring(tx,ty,K,D){vx=(vx+(tx-bx)*K)*D;vy=(vy+(ty-by)*K)*D;bx+=vx;by+=vy}
+const BACKX=()=>MODE==='feed'?AX+8:AX;
+function loop(){const now=performance.now();
+ if(state==='pull'){const d=Math.hypot(fx-CX,fy-CY);let tx=fx,ty=fy;if(d<110){const m=Math.pow(1-d/110,1.4)*.85;tx=lerp(fx,CX,m);ty=lerp(fy,CY,m)}
+  spring(tx,ty,.16,.74);br=lerp(br,34,.2);anchor=1;
+  const L=Math.hypot(bx-AX,by-AY),gap=Math.max(70,260-L*1.2);if(now-lastTick>gap&&L>40){lastTick=now;haptic(6)}
+  if(Math.hypot(bx-CX,by-CY)<24||d<30)toPick()}
+ else if(state==='pick'||state==='sent'&&br>.6){spring(CX,CY,.2,.7);rv=(rv+((state==='sent'?0:CR)-br)*.18)*.72;br=Math.max(0,br+rv);
+  if(drop){drop.x=lerp(drop.x,AX,.2);drop.y=lerp(drop.y,AY,.2);drop.r=lerp(drop.r,0,.12);anchor=lerp(anchor,0,.12);if(anchor<.02){drop=null;anchor=0}}
+  if(state==='pick'){let ta=pa,trad=0,trr=0;
+   const drag=dragging&&Math.hypot(fx-CX,fy-CY)>52;
+   if(sel>=0){ta=OP[sel].a;trad=R;trr=OR}
+   else if(drag){ta=Math.atan2(fy-CY,fx-CX);trad=Math.min(R,Math.hypot(fx-CX,fy-CY));trr=13}
+   if(prad<6)pa=ta;let d=ta-pa;d=Math.atan2(Math.sin(d),Math.cos(d));pa+=d*(sel>=0?.14:.3);prad=lerp(prad,trad,sel>=0?.14:.25);px=CX+prad*Math.cos(pa);py=CY+prad*Math.sin(pa);pr=lerp(pr,trr,.18)}
+  else{pr=lerp(pr,0,.25);if(br<.8){goo.innerHTML=goo2.innerHTML='';cancelAnimationFrame(raf);return}}}
+ else if(state==='sent'){goo.innerHTML=goo2.innerHTML='';cancelAnimationFrame(raf);return}
+ else if(state==='back'){spring(BACKX(),AY,.22,.68);br=lerp(br,AR,.2);anchor=lerp(anchor,1,.3);pr=lerp(pr,0,.3);
+  if(Math.hypot(bx-BACKX(),by-AY)<(MODE==='feed'?20:10)){state='idle';goo.innerHTML=goo2.innerHTML='';cap.classList.remove('on');
+   if(MODE==='feed'){tab.style.opacity=1;tab.classList.remove('wig');void tab.offsetWidth;tab.classList.add('wig')}
+   else{gbtn.classList.remove('hide')}
+   cancelAnimationFrame(raf);return}}
+ setLabel();draw();raf=requestAnimationFrame(loop)}
+function toPick(){state='pick';sel=-1;px=CX;py=CY;pr=0;prad=0;demoT0=performance.now()+700;
+ drop={x:lerp(AX,bx,.42),y:lerp(AY,by,.42),r:Math.min(13,AR*.9)};haptic(22);
+ rv=4;land=performance.now();ripple=performance.now();setTimeout(()=>haptic([14,30,14]),120);
+ ov.className='pick';ring.className='on';ringC.setAttribute('opacity',1);ctr.classList.add('on');setCenter();setLabel()}
+function setCenter(){if(sel<0){c1.textContent='Geliyorum';c2.textContent=''}else{c1.textContent=sel===0?'Hemen':OPTS[sel]+' içinde';c2.textContent='Bırak, gönder'}}
+function pickFromFinger(){const d=Math.hypot(fx-CX,fy-CY);let s=-1;if(d>58){let best=1e9;OP.forEach((o,i)=>{const dd=Math.hypot(fx-o.x,fy-o.y);if(dd<best){best=dd;s=i}});if(best>36)s=-1}
+ if(s!==sel){sel=s;optEls.forEach((e,i)=>e.classList.toggle('sel',i===sel));setCenter();if(sel>=0){haptic(18);if(!learned){learned=true;LSset('geliyorumGuideShown')}}}}
+function closeUI(){ov.className='';ring.className='';ringC.setAttribute('opacity',0);ctr.classList.remove('on');optEls.forEach(e=>e.classList.remove('sel'));lPick.classList.remove('on');lDrag.classList.remove('on')}
+function goBack(){closeUI();drop=null;dragging=false;state='back';cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function send(){const v=OPTS[sel];closeUI();state='sent';dragging=false;cap.classList.remove('on');
+ if(MODE==='feed')tab.style.opacity=0;else{gbtn.classList.add('gone');mbtn.classList.add('solo')}
+ chipT.textContent=(sel===0?'Hemen':v+' içinde')+' geleceğini bildirdik ✓';
+ chip.classList.remove('out');const STAY=MODE==='notif'?5000:3000;const scBot=$('scBot');if(scBot)scBot.classList.add('open');chip.classList.add('on');setTimeout(()=>chip.classList.add('out'),STAY);setTimeout(()=>{chip.classList.remove('on','out');if(scBot)scBot.classList.remove('open')},STAY+450);haptic([40,60,80]);
+ cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+/* başlat: dile / Geliyorum butonuna dokununca jel kendiliğinden ortaya akar */
+trigger.addEventListener('pointerdown',e=>{if(state!=='idle')return;e.preventDefault();pid=e.pointerId;try{trigger.setPointerCapture(pid)}catch(_){}
+ if(MODE==='notif'){anchorFromButton();gbtn.classList.add('hide')}else{tab.style.opacity=0;hint.classList.add('off')}
+ fx=CX;fy=CY;bx=MODE==='feed'?AX+18:AX;by=AY;vx=vy=0;rv=0;land=0;drop=null;br=AR;anchor=1;pr=0;dragging=false;state='pull';ov.className='pull';cap.classList.add('on');haptic(20);
+ cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)});
+/* parmak kaldırılmadan devam ederse: merkezden sürükleme gibi davranır */
+trigger.addEventListener('pointermove',e=>{if(e.pointerId!==pid||state!=='pick')return;const [x,y]=local(e);if(!dragging){if(Math.hypot(x-CX,y-CY)>58)return;dragging=true}fx=x;fy=y;pickFromFinger()});
+const upT=e=>{if(e.pointerId!==pid)return;pid=null;if(state==='pick'&&sel>=0)send();else{dragging=false;setLabel()}};
+trigger.addEventListener('pointerup',upT);trigger.addEventListener('pointercancel',upT);trigger.addEventListener('contextmenu',e=>e.preventDefault());
+/* süreler açıkken: SADECE sürükleme. Merkezden basıp sürükle → bırakınca gönderilir.
+   Sürelere dokunmak hiçbir şey yapmaz. Halkanın dışına dokununca iptal. */
+cap.addEventListener('pointerdown',e=>{if(state!=='pick'||pid!==null)return;e.preventDefault();const [x,y]=local(e);
+ if(Math.hypot(x-CX,y-CY)<58){pid=e.pointerId;try{cap.setPointerCapture(pid)}catch(_){}fx=x;fy=y;dragging=true;haptic(8);setLabel();return}
+ if(Math.hypot(x-CX,y-CY)<=R+D/2+12)return; /* halkanın içi / süreler: bir şey yapmaz */
+ goBack()});
+cap.addEventListener('pointermove',e=>{if(e.pointerId!==pid||state!=='pick')return;[fx,fy]=local(e);pickFromFinger()});
+const upC=e=>{if(e.pointerId!==pid)return;pid=null;if(state==='pick'&&sel>=0)send();else{dragging=false;setLabel()}};
+cap.addEventListener('pointerup',upC);cap.addEventListener('pointercancel',upC);
+/* prototip: gönderdikten sonra ekrana iki kez dokununca başa döner (tasarımın parçası değil) */
+let lastTap=0;st.addEventListener('pointerup',()=>{if(state!=='sent')return;const n=performance.now();if(n-lastTap<350){chip.classList.remove('on','out');state='idle';
+ if(MODE==='feed'){bx=AX;by=AY;br=AR;anchor=1;tab.style.opacity=1}else{gbtn.classList.remove('gone','hide');mbtn.classList.remove('solo');$('scBot').classList.remove('open')}}lastTap=n});
+}
+</script>
+</body>
+</html>

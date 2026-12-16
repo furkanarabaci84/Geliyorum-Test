@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0c"><title>buddX – Geliyorum prototipi</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:#0b0b0c;color:#fff;font-family:-apple-system,"SF Pro",system-ui,sans-serif;display:flex;flex-direction:column;justify-content:center;padding:32px 20px;gap:14px;-webkit-font-smoothing:antialiased}
+h1{font-size:28px;font-weight:700;margin-bottom:4px}p{color:rgba(255,255,255,.6);font-size:14px;line-height:20px;margin-bottom:10px}
+a.c{display:flex;align-items:center;gap:14px;padding:18px;border-radius:20px;background:#1c1c1e;border:1px solid rgba(255,255,255,.08);color:#fff;text-decoration:none}
+a.c:active{transform:scale(.98)}
+.i{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,#ED89EF,#7C5FE2 50%,#55DEDC)}
+a.c b{display:block;font-size:17px}a.c span{display:block;font-size:13px;color:rgba(255,255,255,.6);margin-top:3px;line-height:18px}
+button{margin-top:6px;padding:14px;border-radius:14px;border:0;background:rgba(255,255,255,.08);color:#fff;font:600 15px -apple-system,system-ui,sans-serif}
+small{color:rgba(255,255,255,.45);font-size:12px;line-height:17px}
+</style></head><body>
+<h1>Geliyorum</h1>
+<p>Telefonda dene. Süre seçimi sadece sürükleyerek yapılır: merkezi bir süreye sürükle, bıraktığın an gönderilir.</p>
+<a class="c" href="akis.html"><div class="i"><svg width="14" height="21" viewBox="0 0 13 20"><path d="M8.5 0L0 11h6l-1.5 9L13 8.5H7z" fill="#fff"/></svg></div><div><b>bupp! akışı</b><span>Sol kenardaki dile dokun</span></div></a>
+<a class="c" href="bildirimler.html"><div class="i"><svg width="14" height="21" viewBox="0 0 13 20"><path d="M8.5 0L0 11h6l-1.5 9L13 8.5H7z" fill="#fff"/></svg></div><div><b>Bildirimler</b><span>Kabul bildirimindeki Geliyorum butonuna dokun</span></div></a>
+<button id="r">İlk sefer gibi sıfırla</button>
+<small>İpucu balonu ve yol gösteren dokunaçlar sadece ilk seferde çıkar (kural). Tekrar görmek için sıfırla. Gönderdikten sonra ekrana iki kez dokunmak o ekranı başa alır (sadece prototipte).</small>
+<script>document.getElementById('r').onclick=function(){try{localStorage.removeItem('geliyorumGuideShown');localStorage.removeItem('geliyorumHintShown')}catch(e){}this.textContent='Sıfırlandı ✓'}</script>
+</body></html>
